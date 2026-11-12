@@ -1,0 +1,23 @@
+# Baseline Build Execution Log
+Data: 05/11/2026
+Comando: cd prjmold && npm run build
+Exit Code: 0
+Resultado: Sucesso com Turbopack (Next.js 16.3.4, React 19.2.4, Node v22.23.4).
+
+Rotas geradas:
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /about
+├ ƒ /api/manage/orders
+├ ƒ /api/manage/orders/[orderId]/statusorder
+├ ƒ /api/payment/infinitepay
+├ ƒ /api/payment/infinitepay/webhook
+├ ƒ /checkout
+├ ƒ /checkout/success
+├ ƒ /manage/orders
+├ ƒ /orders
+├ ƒ /products
+├ ○ /robots.txt
+├ ƒ /signin
+└ ○ /sitemap.xml
+ƒ Proxy (Middleware)

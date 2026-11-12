@@ -1,0 +1,23 @@
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+**/*service-account*.json
+**/*credentials*.json
+**/*secret*
+**/*token*
+
+# Dependências, builds e dados locais
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.turbo/
+.vercel/
+.git/
+.agent/logs/
+.agent/history/
+.agent/backups/
+supabase/.temp/
