@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https:",
               "font-src 'self' data: https:",
-              "connect-src 'self' https://*.supabase.co https://*.hcaptcha.com https://api.checkout.infinitepay.io",
+              "connect-src 'self' https://*.supabase.co https://*.hcaptcha.com https://api.checkout.infinitepay.io https://viacep.com.br",
               "frame-src 'self' https://*.hcaptcha.com",
               "object-src 'none'",
               "base-uri 'self'",

@@ -37,6 +37,10 @@ const publicroutes = [
         path: "/google31024aee37681a96.html",
         whenauthenticated: "next"
     },
+    {
+        path: "/auth/callback",
+        whenauthenticated: "next"
+    },
 ] as const;
 
 const notpublicroutes = [

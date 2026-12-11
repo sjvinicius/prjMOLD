@@ -242,8 +242,8 @@ export default function About() {
 
                             md:text-[1.6rem]
                         ">
-                            "Ideias, por mais distantes que pareçam, podem ganhar
-                            forma."
+                            &quot;Ideias, por mais distantes que pareçam, podem ganhar
+                            forma.&quot;
                         </blockquote>
 
                     </div>

@@ -56,18 +56,65 @@ body {
     z-index: -1;
 }
 
-/* Esconde o cursor padrão */
-html,
-body,
-a,
-button,
-input,
-textarea,
-select,
-label,
-summary,
-[role="button"] {
-    cursor: none !important;
+@media (hover: hover) and (pointer: fine) {
+    html.luminous-cursor-active,
+    html.luminous-cursor-active * {
+        cursor: none !important;
+    }
+}
+
+.luminous-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 999999;
+    opacity: 0;
+    transition: opacity 0.18s ease-out;
+    will-change: transform, opacity;
+}
+
+.luminous-cursor[data-visible="true"] {
+    opacity: 1;
+}
+
+.luminous-cursor-dot {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    transform: translate(-50%, -50%) scale(1);
+    background: radial-gradient(
+        circle,
+        #fffaf2 0%,
+        #ffcd92 55%,
+        rgba(255, 205, 146, 0.88) 100%
+    );
+    box-shadow:
+        0 0 8px 2px rgba(255, 205, 146, 0.85),
+        0 0 18px 5px rgba(255, 205, 146, 0.45),
+        0 0 32px 10px rgba(255, 205, 146, 0.18);
+    transition:
+        transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, box-shadow;
+}
+
+.luminous-cursor[data-hover="true"] .luminous-cursor-dot {
+    transform: translate(-50%, -50%) scale(1.25);
+    box-shadow:
+        0 0 12px 4px rgba(255, 232, 198, 0.95),
+        0 0 28px 11px rgba(255, 205, 146, 0.6),
+        0 0 56px 22px rgba(255, 205, 146, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .luminous-cursor,
+    .luminous-cursor-dot {
+        transition: none;
+    }
 }
 
 *:focus {
@@ -83,108 +130,6 @@ body:has(button:focus-visible) .focus-visible {
 body:has(input:focus-visible, a:focus-visible) .focus-visible {
     border: 1px solid var(--color-bege) !important;
     opacity: 0.8 !important;
-}
-
-
-/* Não esconde em telas touch */
-@media (pointer: coarse) {
-
-    html,
-    body {
-        cursor: auto;
-    }
-
-    .cursor-dot,
-    .cursor-light {
-        display: none;
-    }
-}
-
-/* Halo de luz */
-.cursor-light {
-    position: fixed;
-    top: 0;
-    left: 0;
-
-    width: 180px;
-    height: 180px;
-
-    pointer-events: none;
-    z-index: 9998;
-
-    border-radius: 50%;
-
-    transform: translate(-50%, -50%);
-
-    background:
-        radial-gradient(circle,
-            rgba(255, 205, 146, .22) 0%,
-            rgba(255, 205, 146, .10) 33%,
-            rgba(255, 205, 146, .04) 66%,
-            transparent 75%);
-
-    filter: blur(15px);
-
-    transition:
-        width .25s ease-in-out,
-        height .25s ease-in-out,
-        opacity .3s ease-in-out,
-        top .5s ease-in-out,
-        left .5s ease-in-out;
-
-    will-change: transform;
-}
-
-/* Ponto central */
-.cursor-dot {
-    position: fixed;
-
-    left: 0;
-    top: 0;
-
-    width: 10px;
-    height: 10px;
-
-    border-radius: 50%;
-
-    background: #FFCD92;
-
-    box-shadow:
-        0 0 8px rgba(255, 205, 146, .8),
-        0 0 18px rgba(255, 205, 146, .5),
-        0 0 35px rgba(255, 205, 146, .25);
-
-    transform: translate(-50%, -50%);
-
-    pointer-events: none;
-
-    z-index: 9999;
-}
-
-/* Quando passa sobre links e botões */
-body:not(:has(input:hover)) .cursor-light.hover {
-    width: 260px;
-    height: 260px;
-    top: 0;
-    left: 0;
-
-    transition:
-        width .25s ease-in-out,
-        height .25s ease-in-out,
-        opacity .3s ease-in-out,
-        top .5s ease-in-out,
-        left .5s ease-in-out;
-
-    background:
-        radial-gradient(circle,
-            rgba(255, 205, 146, .32) 10%,
-            rgba(255, 205, 146, .14) 40%,
-            rgba(255, 205, 146, .05) 80%,
-            transparent 78%);
-}
-
-.cursor-dot.hover {
-    transform: translate(-50%, -50%) scale(1.6);
 }
 
 ::selection {
@@ -212,20 +157,6 @@ body:not(:has(input:hover)) .cursor-light.hover {
 
 ::-webkit-scrollbar-thumb:hover {
     background: #f5b875;
-}
-
-.hero::after {
-    content: "";
-
-    position: absolute;
-    inset: 0;
-
-    pointer-events: none;
-
-    background:
-        radial-gradient(circle 280px at var(--mouse-x) var(--mouse-y),
-            rgba(255, 205, 146, .08),
-            transparent 75%);
 }
 
 .bg-layer {

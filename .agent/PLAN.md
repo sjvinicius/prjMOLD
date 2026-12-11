@@ -1,111 +1,65 @@
-# Plano de Implementação: Arquitetura Multiagente de Desenvolvimento
+# Plano de Implementação: Remoção do CursorLight Antigo e Novo Cursor Ponto Luminoso
 
 ## 1. Objetivo
-Implementar a arquitetura multiagente de desenvolvimento no repositório `prjMOLD`, organizando a infraestrutura de diretórios, regras globais, perfis de agentes especializados (Coordenador, Analista, Desenvolvedor, Testador e Revisor), workflow formal do ciclo de desenvolvimento e integração com as capacidades reais do Antigravity CLI, sem alterar o código da aplicação e sem excluir arquivos existentes.
+Remover completamente toda a implementação e estilização antiga do componente `CursorLight` (classes, estilos globais, variáveis CSS e regra comentada de ocultação de cursor) e implementar um novo cursor personalizado que funcione de forma confiável como um ponto luminoso, expandindo suavemente sua sombra de luminosidade ao passar o mouse sobre botões e elementos interativos clicáveis.
 
 ---
 
-## 2. Diagnóstico Atual
-- **Documentos de Auditoria e Histórico:**
-  - O arquivo `.agent/inita_audit.md` (259 linhas, ~20 KB) contém a auditoria técnica completa do repositório, porém está solto na raiz de `.agent/` e com nome discrepante de `.agent/INITIAL_AUDIT.md`.
-  - Os diretórios `.agent/audit`, `.agent/tasks`, `.agent/plans`, `.agent/reports`, `.agent/logs`, `.agent/history` existem, mas estão vazios.
-  - O arquivo `.agent/TASK.md` existe e define a fila de tarefas do projeto.
-- **Estrutura de Agentes e Regras:**
-  - Os arquivos `.agents/agents/*.md`, `.agents/rules/*.md` e `.agents/workflows/development.cycle.md` existem como arquivos vazios (0 bytes).
-  - Há uma divergência de nomenclatura em `.agents/workflows/development.cycle.md` (com ponto) vs o requisito `.agents/workflows/development-cycle.md` (com hífen).
-- **Regras Permanentes:**
-  - `GEMINI.md` na raiz define as instruções permanentes e fluxo obrigatório: planejar -> informar -> desenvolver -> testar -> relatar. Deve ser mantido na raiz.
-- **Capacidades da CLI:**
-  - O ambiente Antigravity CLI possui ferramentas nativas de subagentes (`define_subagent`, `invoke_subagent`, `manage_subagents`, `send_message`), além de suporte a subagentes built-in (`self`, `research`).
-  - Permite tanto orquestração dinâmica via subagentes quanto execução sequencial estruturada por papéis na mesma sessão.
+## 2. Diagnóstico
+1. **Estilização e lógica antigas quebradas (`CursorLight.tsx` e `globals.css`):**
+   - `prjmold/app/globals.css` continha a regra global `cursor: none !important` comentada (após ocultar o cursor nativo sem garantia de renderização do cursor customizado), além das classes antigas `.cursor-light`, `.cursor-dot`, `body.cursor-active`, `.cursor-light.hover`, `.cursor-dot.hover` e a regra morta `.hero::after` baseada em `--mouse-x` / `--mouse-y` (nenhum elemento usa `.hero`).
+   - `prjmold/components/CursorLight.tsx` usava `console.log("tete")`, `document.querySelector`, listeners duplicados em `window` e `document`, estilos inline de `transform` que conflitavam com `.cursor-dot.hover`, e detecção de `mouseout` suscetível a falso negativo ao transitar entre elementos filhos internos de um botão (ex.: `<svg>` ou `<span>`).
+2. **Critérios para o novo cursor:**
+   - Só ocultar o cursor padrão quando o dispositivo tiver ponteiro fino com suporte a hover (`@media (hover: hover) and (pointer: fine)`) e apenas enquanto o cursor personalizado estiver ativo após movimento real de mouse/caneta (nunca escondendo o cursor nativo em touch ou antes da inicialização).
+   - Aparência de ponto luminoso alinhada à paleta da Mol·D (`#FFCD92` / núcleo claro com halo suave via `box-shadow`).
+   - Expansão suave da sombra de luminosidade no hover de botões e links/controles interativos, separando a camada de posicionamento (`translate3d`) da camada visual (`box-shadow` e brilho).
+3. **Observação adicional no arquivo de escopo (`app/layout.tsx`):**
+   - Existe um caractere solto `a` na linha 61 dentro de `<body>` (proveniente de alteração local anterior), que será removido junto da troca de `<CursorLight />` pelo novo componente.
 
 ---
 
 ## 3. Arquivos Previstos
-- **Auditoria e Histórico:**
-  - `.agent/inita_audit.md` (preservado sem exclusão)
-  - `.agent/INITIAL_AUDIT.md` (cópia canônica para compatibilidade de caminho)
-  - `.agent/audit/INITIAL_AUDIT.md` (consolidação dentro de `.agent/audit/`)
-  - `.agent/history/history.md` (registro de histórico inicial)
-- **Estrutura de Agentes (`.agents/agents/`):**
-  - `.agents/agents/coordinator.md`
-  - `.agents/agents/analyst.md`
-  - `.agents/agents/developer.md`
-  - `.agents/agents/tester.md`
-  - `.agents/agents/reviewer.md`
-- **Estrutura de Regras (`.agents/rules/`):**
-  - `.agents/rules/global.md`
-  - `.agents/rules/security.md`
-  - `.agents/rules/development.md`
-  - `.agents/rules/testing.md`
-- **Estrutura de Workflows (`.agents/workflows/`):**
-  - `.agents/workflows/development-cycle.md`
-  - `.agents/workflows/development.cycle.md` (apontando/sincronizado com `development-cycle.md` para não quebrar compatibilidade)
-- **Relatório e Governança:**
-  - `.agent/PLAN.md` (este documento de planejamento)
-  - `.agent/REPORT.md` (relatório final pós-execução e testes)
+1. **Remover:** `prjmold/components/CursorLight.tsx`
+2. **Criar:** `prjmold/components/LuminousCursor.tsx`
+3. **Modificar:** `prjmold/app/globals.css` (remover todo CSS antigo de cursor / `.hero::after` e adicionar estilos limpos do novo ponto luminoso e ocultação segura do cursor nativo apenas com `html.luminous-cursor-active` em `@media (hover: hover) and (pointer: fine)`)
+4. **Modificar:** `prjmold/app/layout.tsx` (remover import/uso de `CursorLight`, remover caractere solto `a` em `<body>` e renderizar `<LuminousCursor />`)
 
 ---
 
-## 4. Passos de Implementação
-1. **Consolidação de Auditoria e Histórico:**
-   - Consolidar `.agent/inita_audit.md` em `.agent/audit/INITIAL_AUDIT.md` e espelhar em `.agent/INITIAL_AUDIT.md`, preservando 100% do conteúdo original.
-   - Criar histórico inicial em `.agent/history/history.md`.
-2. **Definição dos Agentes Especializados:**
-   - Preencher `.agents/agents/coordinator.md` com as diretrizes do Coordenador.
-   - Preencher `.agents/agents/analyst.md` com as diretrizes do Analista.
-   - Preencher `.agents/agents/developer.md` com as diretrizes do Desenvolvedor.
-   - Preencher `.agents/agents/tester.md` com as diretrizes do Testador.
-   - Preencher `.agents/agents/reviewer.md` com as diretrizes do Revisor.
-3. **Estabelecimento das Regras Globais:**
-   - Preencher `.agents/rules/global.md` com regras de execução unitária, sequencialidade, travas de segurança e não alteração de produção.
-   - Preencher `.agents/rules/security.md` com proteção de credenciais, RLS, banco, migrations e interrupção crítica.
-   - Preencher `.agents/rules/development.md` com restrições e padrões de codificação (Next.js 16, React 19, Supabase, Tailwind CSS).
-   - Preencher `.agents/rules/testing.md` com procedimentos de validação, lint, typecheck, build e proibição de mascaramento de erros.
-4. **Documentação do Workflow:**
-   - Preencher `.agents/workflows/development-cycle.md` com as 9 etapas completas do ciclo de desenvolvimento, loops de retorno ao desenvolvedor em falha de testes e parada imediata em falha crítica de segurança.
-   - Atualizar `.agents/workflows/development.cycle.md` como referência idêntica/compatível.
-5. **Integração e Avaliação da CLI:**
-   - Documentar como os subagentes nativos do Antigravity CLI (`define_subagent`, `invoke_subagent`) e a execução sequencial orientada a papéis interagem com os arquivos criados.
-   - Identificar limitações da CLI (escopo de sessão, permissões de sandbox, ciclo de vida de ferramentas).
-6. **Testes e Verificação:**
-   - Verificar estrutura de pastas e arquivos criados.
-   - Validar integridade dos arquivos de auditoria e ausência de deleções.
-   - Validar formatação markdown e links.
-   - Testar comandos de lint e integridade do projeto (`prjmold`).
-7. **Relatório:**
-   - Gerar `.agent/REPORT.md`.
+## 4. Passos de Execução
+1. Remover `prjmold/components/CursorLight.tsx` e limpar toda a estilização antiga do cursor em `prjmold/app/globals.css` (bloco comentado de `cursor: none`, `.cursor-light`, `.cursor-dot`, `body.cursor-active`, `.hover` e `.hero::after`).
+2. Criar `prjmold/components/LuminousCursor.tsx` com:
+   - Verificação de `window.matchMedia("(hover: hover) and (pointer: fine)")`.
+   - Rastreamento fluido via `pointermove` usando `requestAnimationFrame` e `translate3d(x, y, 0)` em container `fixed` com `pointer-events: none`.
+   - Detecção de hover sem flicker via `(e.target as Element | null)?.closest(...)` para `button`, `a`, `[role="button"]`, `input[type="button"]`, `input[type="submit"]` e `summary` (ignorando elementos desabilitados), alternando atributo `data-hover="true"`.
+   - Desativação automática em eventos `touch`, saída da janela (`mouseleave` no `documentElement`), perda de foco da janela (`blur`) e cleanup completo no unmount.
+3. Adicionar em `prjmold/app/globals.css` a estilização do novo ponto luminoso (`.luminous-cursor`, `.luminous-cursor-dot`) e sua expansão de sombra luminosa no estado `[data-hover="true"]`.
+4. Atualizar `prjmold/app/layout.tsx` para usar `<LuminousCursor />`.
+5. Executar validações (`npm run lint`, `npx tsc --noEmit`, `npm run build` em `prjmold/`), separando eventuais erros pré-existentes em arquivos fora do escopo.
+6. Registrar resultados e evidências em `.agent/REPORT.md`.
 
 ---
 
 ## 5. Riscos e Mitigações
-- **Risco:** Perda ou corrupção de conteúdo do `inita_audit.md`.
-  - **Mitigação:** Manter o arquivo original intacto e realizar cópia fiel para `.agent/audit/INITIAL_AUDIT.md`.
-- **Risco:** Modificação acidental de código do aplicativo (`prjmold/`).
-  - **Mitigação:** Restrição estrita de escopo; nenhum arquivo dentro de `prjmold/` (exceto leitura de package.json ou lint) será alterado.
-- **Risco:** Inconsistência de caminhos de workflow (`development.cycle.md` vs `development-cycle.md`).
-  - **Mitigação:** Criar o arquivo oficial `development-cycle.md` e manter `development.cycle.md` sincronizado sem deletar.
-- **Risco:** Invenção de recursos não suportados pelo Antigravity CLI.
-  - **Mitigação:** Mapeamento explícito das ferramentas reais suportadas (`define_subagent`, `invoke_subagent`, `manage_subagents`, `send_message`) e suporte a fallback de papéis sequenciais na sessão.
+- **Risco:** Ocultar o cursor nativo em dispositivos sem mouse ou quando o cursor customizado não está visível.
+  - *Mitigação:* Classe `html.luminous-cursor-active` aplicada exclusivamente em JS após `pointermove` não-touch dentro de `@media (hover: hover) and (pointer: fine)`, e removida ao sair da janela ou em unmount.
+- **Risco:** Interferência em cliques, selects ou elementos de terceiros (hCaptcha).
+  - *Mitigação:* `pointer-events: none` em todo o overlay do cursor e ocultação automática ao sair do documento/entrar em iframes.
+- **Risco:** Erros pré-existentes no repositório impedirem build global.
+  - *Mitigação:* Verificar que os arquivos tocados não introduzam nenhum erro de lint/TS e documentar separadamente eventuais falhas pré-existentes em outros arquivos.
 
 ---
 
 ## 6. Critérios de Aceite
-- [x] Toda a árvore `.agents/` e `.agent/` criada e devidamente populada conforme especificação.
-- [x] Documentos de auditoria e histórico preservados e consolidados em `.agent/audit/` e `.agent/history/`.
-- [x] Nenhum arquivo excluído.
-- [x] Todos os 5 agentes com instruções detalhadas e responsabilidades bem delineadas.
-- [x] Todas as regras globais, segurança, desenvolvimento e testes formalizadas.
-- [x] Workflow completo de 9 etapas com tratamento de falhas e paradas críticas em `development-cycle.md`.
-- [x] Avaliação de integração com a CLI do Antigravity e documentação de limitações.
-- [x] `GEMINI.md` mantido na raiz.
-- [x] Nenhum arquivo do app ou configurações globais alterados.
-- [x] Relatório `.agent/REPORT.md` gerado.
+- [x] Nenhum resquício de `CursorLight`, `.cursor-light`, `.cursor-dot`, `body.cursor-active`, `--mouse-x`/`--mouse-y` ou `.hero::after` permanece no projeto.
+- [ ] O cursor aparece como um ponto luminoso nítido seguindo o ponteiro em tempo real (pendente confirmação visual no navegador).
+- [ ] Ao passar o mouse sobre botões (e links/elementos interativos), a sombra de luminosidade se expande suavemente sem perder o alinhamento (pendente confirmação visual no navegador).
+- [ ] O cursor nativo não some indevidamente em touch ou antes de o cursor personalizado estar ativo (pendente confirmação em dispositivo touch/navegador).
+- [x] Zero erros/avisos de ESLint e TypeScript nos arquivos alterados/criados.
 
 ---
 
 ## 7. Testes Previstos
-- Validação de arquivos e diretórios via comandos shell (`find .agents .agent`).
-- Verificação de não-destruição de arquivos via `git status`.
-- Verificação de sintaxe e ausência de arquivos vazios.
-- Verificação de execução de lint em `prjmold/` para registrar baseline do projeto sem modificar código.
+- `cd prjmold && npm run lint`
+- `cd prjmold && npx tsc --noEmit`
+- `cd prjmold && npm run build`

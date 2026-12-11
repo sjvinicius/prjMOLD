@@ -1,3 +1,10 @@
+---
+name: tester
+description: "Agente Testador para execução de verificações estáticas, linting, checagem de tipos TypeScript, compilação de build e testes automatizados no prjMOLD."
+mainAgent: false
+subagent: true
+---
+
 # Agente Testador (Tester)
 
 ## Identificação do Papel

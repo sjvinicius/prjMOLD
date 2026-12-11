@@ -1,3 +1,10 @@
+---
+name: developer
+description: "Agente Desenvolvedor para implementação técnica e cirúrgica do escopo aprovado em .agent/PLAN.md no repositório prjMOLD."
+mainAgent: false
+subagent: true
+---
+
 # Agente Desenvolvedor (Developer)
 
 ## Identificação do Papel

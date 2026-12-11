@@ -1,3 +1,15 @@
+---
+name: coordinator
+description: "Agente Coordenador para governança central, orquestração do ciclo de desenvolvimento e consolidação de relatórios no repositório prjMOLD."
+mainAgent: true
+subagent: true
+tools:
+   - invoke_subagent
+   - send_message
+   - view_file
+   - manage_task
+---
+
 # Agente Coordenador (Coordinator)
 
 ## Identificação do Papel

@@ -1,3 +1,10 @@
+---
+name: reviewer
+description: "Agente Revisor para auditoria crítica de diff, segurança, sigilo de credenciais e conformidade com o plano técnico no repositório prjMOLD."
+mainAgent: false
+subagent: true
+---
+
 # Agente Revisor (Reviewer)
 
 ## Identificação do Papel

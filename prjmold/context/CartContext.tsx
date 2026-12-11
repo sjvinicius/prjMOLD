@@ -52,21 +52,22 @@ export function CartProvider({
      * Carrega o carrinho salvo
      */
     useEffect(() => {
-
         const stored = localStorage.getItem("mol-d-cart");
 
         if (stored) {
-
             try {
-                setItems(JSON.parse(stored));
+                const parsed = JSON.parse(stored);
+                queueMicrotask(() => {
+                    setItems(parsed);
+                    setLoaded(true);
+                });
+                return;
             } catch {
                 localStorage.removeItem("mol-d-cart");
             }
-
         }
 
         setLoaded(true);
-
     }, []);
 
     /*

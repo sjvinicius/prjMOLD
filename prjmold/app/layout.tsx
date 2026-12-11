@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import Image from "next/image";
-import CursorLight from "@/components/CursorLight";
 import Header from "../components/Header";
 import { CartProvider } from "@/context/CartContext";
 import { siteDescription, siteName, siteUrl } from "@/lib/seo";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import LuminousCursor from "@/components/LuminousCursor";
 
 const poppins = Poppins({
   weight: ["400", "500", "600", "700"],
@@ -97,17 +97,16 @@ export default function RootLayout({
               className="hero-image"
             />
 
-            <CursorLight />
-
             {children}
           </CartProvider>
 
+
+          <LuminousCursor />
           <div className="noise-overlay" aria-hidden="true" />
+          <Analytics />
+          <SpeedInsights />
         </body>
       </html>
-
-      <Analytics />
-      <SpeedInsights />
     </>
   );
 }

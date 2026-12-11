@@ -1,5 +1,40 @@
 import { createClient } from "@/utils/supabase/server";
+import { createClient as serviceSupabase } from "@/utils/supabase/service";
 import { NextResponse } from "next/server";
+
+interface RawOrderItem {
+    order_item_id: string;
+    plant_id: string;
+    base_id: string;
+    plant_name: string;
+    base_name: string;
+    quantity: number;
+    unit_price: number;
+    subtotal: number;
+}
+
+interface RawOrder {
+    order_id: string;
+    order_nsu: string;
+    customer_email: string;
+    customer_cpf: string | null;
+    cep: string;
+    address: string;
+    number: string;
+    district: string;
+    city: string;
+    complement: string | null;
+    subtotal: number;
+    shipping: number;
+    total: number;
+    payment_status: string;
+    statusorder: string;
+    infinitepay_capture_method: string | null;
+    infinitepay_installments: number | null;
+    created_at: string;
+    paid_at: string | null;
+    order_item?: RawOrderItem[];
+}
 
 export async function GET() {
     try {
@@ -32,7 +67,7 @@ export async function GET() {
         }
 
         const { data: orders, error: ordersError } =
-            await supabase
+            await serviceSupabase
                 .schema("scmold")
                 .from("order")
                 .select(`
@@ -92,8 +127,8 @@ export async function GET() {
             );
         }
 
-        const formattedOrders = (orders ?? []).map(
-            (order: any) => ({
+        const formattedOrders = ((orders as unknown as RawOrder[]) ?? []).map(
+            (order: RawOrder) => ({
                 ...order,
                 items: order.order_item ?? [],
                 order_item: undefined,

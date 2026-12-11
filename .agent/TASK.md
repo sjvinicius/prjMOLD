@@ -3,7 +3,8 @@
 Adicione tarefas abaixo como itens `- [ ]`. O agente executará no máximo uma tarefa pendente por dia.
 
 ## Tarefas solicitadas
-- [ ] (adicione aqui uma tarefa; deixe este item como modelo ou remova-o)
+- [x] Correção do cursor personalizado (ponto laranja e halo de luz expansível) e resolução das inconsistências técnicas da auditoria (P-01 a P-10)
+- [ ] Implementar sistema simples de cadastro e autenticação para clientes (E-mail/Senha e Google OAuth) no Mol·D
 
 ## Regras
 - A primeira tarefa pendente tem prioridade.
