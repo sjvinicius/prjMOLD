@@ -1,0 +1,85 @@
+
+> prjmold@0.1.0 lint
+> eslint
+
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/app/api/payment/infinitepay/webhook/route.ts
+  38:13  warning  'paid_amount' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/AdminOrdersClient.tsx
+  121:7  warning  'STATUS_ORDER' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               @typescript-eslint/no-unused-vars
+  223:9  error    Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/AdminOrdersClient.tsx:223:9
+  221 |
+  222 |     useEffect(() => {
+> 223 |         loadOrders();
+      |         ^^^^^^^^^^ Avoid calling setState() directly within an effect
+  224 |     }, [loadOrders]);
+  225 |
+  226 |     async function updateStatus(  react-hooks/set-state-in-effect
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/ConfigBlock.tsx
+  5:10  warning  'useEffect' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/LoginForm.tsx
+  120:44  error  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/LoginForm.tsx:120:44
+  118 |
+  119 |                 <form className="w-full flex flex-col gap-5 justify-center items-center"
+> 120 |                     onSubmit={handleSubmit(loginSubmit)}>
+      |                                            ^^^^^^^^^^^ Passing a ref to a function may read its value during render
+  121 |
+  122 |                     <Input
+  123 |                         id="email"  react-hooks/refs
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/ProductInfo.tsx
+  4:8  warning  'Link' is defined but never used  @typescript-eslint/no-unused-vars
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/ui/HeaderContent.tsx
+  59:9  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/components/ui/HeaderContent.tsx:59:9
+  57 |         if (cartQuantity === 0) return;
+  58 |
+> 59 |         setPulse(true);
+     |         ^^^^^^^^ Avoid calling setState() directly within an effect
+  60 |
+  61 |         const timer = setTimeout(() => {
+  62 |             setPulse(false);  react-hooks/set-state-in-effect
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/context/CartContext.tsx
+  70:9  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/sjvinicius/Documentos/prjmold/prjMOLD/prjmold/context/CartContext.tsx:70:9
+  68 |         }
+  69 |
+> 70 |         setLoaded(true);
+     |         ^^^^^^^^^ Avoid calling setState() directly within an effect
+  71 |     }, []);
+  72 |
+  73 |     /*  react-hooks/set-state-in-effect
+
+✖ 8 problems (4 errors, 4 warnings)
+

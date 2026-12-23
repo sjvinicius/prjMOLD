@@ -1,0 +1,15 @@
+# Baseline Lint Execution Log
+Data: 05/11/2026
+Comando: cd prjmold && npm run lint
+Exit Code: 1
+Resultado: 13 problems (8 errors, 5 warnings) - Conforme documentado no INITIAL_AUDIT.md
+
+Detalhes dos 8 erros existentes:
+1. app/(public)/about/page.tsx:245:29 - unescaped quotes
+2. app/(public)/about/page.tsx:246:35 - unescaped quotes
+3. app/api/manage/orders/route.tsx:96:21 - Unexpected any
+4. components/AdminOrdersClient.tsx:223:9 - Calling setState synchronously within an effect
+5. components/LoginForm.tsx:107:44 - Cannot access refs during render
+6. components/ui/HeaderContent.tsx:59:9 - Calling setState synchronously within an effect
+7. components/ui/HeaderContent.tsx:69:9 - Calling setState synchronously within an effect
+8. context/CartContext.tsx:61:17 - Calling setState synchronously within an effect

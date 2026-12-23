@@ -1,6 +1,7 @@
 "use client"
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
+import GoogleAuthButton from "@/components/ui/GoogleAuthButton";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,11 +9,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginFormData, loginSchema } from "@/utils/validations/auth";
 import { login } from "@/actions/auth";
 import { useRef, useState } from "react";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
-import HCaptchaHandle from "@hcaptcha/react-hcaptcha";
 
 export default function LoginForm() {
+    const router = useRouter();
 
     const {
         register,
@@ -24,7 +26,7 @@ export default function LoginForm() {
 
     const [errorauth, setErrorAuth] = useState<string | null>(null)
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-    const captcha = useRef<HCaptchaHandle>(null);
+    const captcha = useRef<HCaptcha>(null);
 
     const loginSubmit = async (data: LoginFormData) => {
         setErrorAuth(null)
@@ -46,7 +48,8 @@ export default function LoginForm() {
             return
         }
 
-        redirect("/products");
+        router.push("/products");
+        router.refresh();
     }
 
     return <>
@@ -103,6 +106,16 @@ export default function LoginForm() {
                     projetos autorais.
                 </p>
 
+                {/* Google OAuth */}
+                <GoogleAuthButton />
+
+                {/* Separador */}
+                <div className="my-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-white/10" />
+                  <span className="text-xs text-white/40">ou</span>
+                  <div className="h-px flex-1 bg-white/10" />
+                </div>
+
                 <form className="w-full flex flex-col gap-5 justify-center items-center"
                     onSubmit={handleSubmit(loginSubmit)}>
 
@@ -156,8 +169,8 @@ export default function LoginForm() {
                                 text-xs
                             "
                     >
-                        <a
-                            href="#"
+                        <Link
+                            href="/forgot-password"
                             className="
                                     text-[#FFCD92]/80
                                     no-underline
@@ -167,12 +180,12 @@ export default function LoginForm() {
                                 "
                         >
                             Esqueceu a senha?
-                        </a>
+                        </Link>
 
                         <span className="text-white/60">
                             Não tem conta?{" "}
-                            <a
-                                href="#"
+                            <Link
+                                href="/register"
                                 className="
                                         text-[#FFCD92]/80
                                         no-underline
@@ -182,7 +195,7 @@ export default function LoginForm() {
                                     "
                             >
                                 Cadastre-se
-                            </a>
+                            </Link>
                         </span>
                     </div>
                 </form>

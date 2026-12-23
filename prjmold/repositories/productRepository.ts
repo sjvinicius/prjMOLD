@@ -1,6 +1,5 @@
 import { Product, ProductType } from "@/types/product";
 import { createClient } from "@/utils/supabase/server";
-import { SupabaseClient } from "@supabase/supabase-js";
 
 export async function getProductsByType(
     type: ProductType

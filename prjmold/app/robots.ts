@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/", "/about", "/products"],
-      disallow: ["/api/", "/checkout/", "/orders/", "/manage/", "/signin"],
+      disallow: ["/api/", "/checkout/", "/orders/", "/manage/", "/signin", "/forgot-password"],
     },
     sitemap: new URL("/sitemap.xml", siteUrl).toString(),
   };

@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 const INFINITEPAY_API =
     "https://api.checkout.infinitepay.io/links";
 
-const SHIPPING = 0.99;
+const SHIPPING = 25.0;
 const MAX_REQUEST_BYTES = 100_000;
 const MAX_CART_ITEMS = 50;
 const MAX_ITEM_QUANTITY = 100;
@@ -255,7 +255,8 @@ export async function POST(request: NextRequest) {
                 total,
 
                 payment_status: "PENDING",
-                status: "PENDING_PAYMENT",
+                status: "A",
+                statusorder: "PENDING_PAYMENT",
 
                 created_at: new Date().toISOString(),
                 created_by: user.id,

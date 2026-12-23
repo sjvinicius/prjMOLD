@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
     Check,
     ChevronDown,
@@ -177,7 +177,7 @@ export default function AdminOrdersClient() {
 
     const [error, setError] = useState<string | null>(null);
 
-    async function loadOrders(showRefresh = false) {
+    const loadOrders = useCallback(async (showRefresh = false) => {
         try {
             if (showRefresh) {
                 setRefreshing(true);
@@ -217,11 +217,11 @@ export default function AdminOrdersClient() {
             setLoading(false);
             setRefreshing(false);
         }
-    }
+    }, []);
 
     useEffect(() => {
         loadOrders();
-    }, []);
+    }, [loadOrders]);
 
     async function updateStatus(
         orderId: string,

@@ -65,9 +65,11 @@ export default function HeaderContent({
         return () => clearTimeout(timer);
     }, [cartQuantity]);
 
-    useEffect(() => {
+    const [prevPath, setPrevPath] = useState(pathname);
+    if (prevPath !== pathname) {
+        setPrevPath(pathname);
         setMobileMenuOpen(false);
-    }, [pathname]);
+    }
 
     if (pathname === "/signin") {
         return null;
