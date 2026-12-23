@@ -16,6 +16,10 @@ export default function ProductConfigurator({ plants, bases }: ProductConfigurat
     const plant = useCircularIndex(plants);
     const base = useCircularIndex(bases);
 
+    if (!plant.current || !base.current) {
+        return null;
+    }
+
     return (
         <section className="relative min-h-screen overflow-hidden">
             <div
