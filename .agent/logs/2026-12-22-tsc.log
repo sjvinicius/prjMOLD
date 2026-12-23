@@ -1,0 +1,8 @@
+components/ProductConfigurator.tsx(39,36): error TS18047: 'plant.current' is possibly 'null'.
+components/ProductConfigurator.tsx(40,54): error TS18047: 'plant.current' is possibly 'null'.
+components/ProductConfigurator.tsx(46,36): error TS18047: 'base.current' is possibly 'null'.
+components/ProductConfigurator.tsx(47,52): error TS18047: 'base.current' is possibly 'null'.
+components/ProductConfigurator.tsx(54,25): error TS2322: Type 'Product | null' is not assignable to type 'Product'.
+  Type 'null' is not assignable to type 'Product'.
+components/ProductConfigurator.tsx(55,25): error TS2322: Type 'Product | null' is not assignable to type 'Product'.
+  Type 'null' is not assignable to type 'Product'.

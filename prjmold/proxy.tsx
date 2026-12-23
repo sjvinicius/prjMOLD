@@ -18,6 +18,10 @@ const publicroutes = [
         whenauthenticated: "redirect"
     },
     {
+        path: "/forgot-password",
+        whenauthenticated: "redirect"
+    },
+    {
         path: "/products",
         whenauthenticated: "next"
     },
@@ -87,8 +91,7 @@ export function proxy(request: NextRequest) {
     const authcookie = request.cookies
         .getAll()
         .find(cookie =>
-            cookie.name.startsWith("sb-") &&
-            cookie.name.endsWith("-auth-token")
+            /^sb-.+-auth-token(?:\.\d+)?$/.test(cookie.name)
         );
 
     if (!authcookie && publicroute) {

@@ -1,65 +1,101 @@
-# Plano de Implementação: Remoção do CursorLight Antigo e Novo Cursor Ponto Luminoso
+# Plano Técnico (`.agent/PLAN.md`)
+
+- **Tarefa:** Sistema de recuperação de senha via Resend (código OTP por e-mail, confirmação de senha e mesma política do cadastro) + protocolo de relatórios ao vivo dos agentes.
+- **Data:** `2026-12-22`
+- **Status do Plano:** `APROVADO PELO COORDENADOR`
+
+---
 
 ## 1. Objetivo
-Remover completamente toda a implementação e estilização antiga do componente `CursorLight` (classes, estilos globais, variáveis CSS e regra comentada de ocultação de cursor) e implementar um novo cursor personalizado que funcione de forma confiável como um ponto luminoso, expandindo suavemente sua sombra de luminosidade ao passar o mouse sobre botões e elementos interativos clicáveis.
+1. Implementar um fluxo seguro e completo de recuperação de senha em `/forgot-password`, utilizando a API oficial da **Resend** (com variáveis de ambiente) para enviar um **código de confirmação (OTP)** por e-mail, exigindo **confirmação de nova senha** e aplicando exatamente a **mesma política de senha** do cadastro de usuários (`registerSchema`).
+2. Estabelecer um mecanismo simples e imediato para o usuário **acompanhar e ler os relatórios de cada agente durante a execução das tarefas**, por meio de `.agent/STATUS.md` (painel ao vivo) e relatórios individuais em `.agent/reports/active/<agente>.md`, com arquivamento ao final de cada ciclo e formalização em `.agents/workflows/development-cycle.md`.
 
 ---
 
 ## 2. Diagnóstico
-1. **Estilização e lógica antigas quebradas (`CursorLight.tsx` e `globals.css`):**
-   - `prjmold/app/globals.css` continha a regra global `cursor: none !important` comentada (após ocultar o cursor nativo sem garantia de renderização do cursor customizado), além das classes antigas `.cursor-light`, `.cursor-dot`, `body.cursor-active`, `.cursor-light.hover`, `.cursor-dot.hover` e a regra morta `.hero::after` baseada em `--mouse-x` / `--mouse-y` (nenhum elemento usa `.hero`).
-   - `prjmold/components/CursorLight.tsx` usava `console.log("tete")`, `document.querySelector`, listeners duplicados em `window` e `document`, estilos inline de `transform` que conflitavam com `.cursor-dot.hover`, e detecção de `mouseout` suscetível a falso negativo ao transitar entre elementos filhos internos de um botão (ex.: `<svg>` ou `<span>`).
-2. **Critérios para o novo cursor:**
-   - Só ocultar o cursor padrão quando o dispositivo tiver ponteiro fino com suporte a hover (`@media (hover: hover) and (pointer: fine)`) e apenas enquanto o cursor personalizado estiver ativo após movimento real de mouse/caneta (nunca escondendo o cursor nativo em touch ou antes da inicialização).
-   - Aparência de ponto luminoso alinhada à paleta da Mol·D (`#FFCD92` / núcleo claro com halo suave via `box-shadow`).
-   - Expansão suave da sombra de luminosidade no hover de botões e links/controles interativos, separando a camada de posicionamento (`translate3d`) da camada visual (`box-shadow` e brilho).
-3. **Observação adicional no arquivo de escopo (`app/layout.tsx`):**
-   - Existe um caractere solto `a` na linha 61 dentro de `<body>` (proveniente de alteração local anterior), que será removido junto da troca de `<CursorLight />` pelo novo componente.
+- `prjmold/components/LoginForm.tsx` possui apenas um link placeholder `<a href="#">Esqueceu a senha?</a>` (linhas 172–183).
+- `prjmold/utils/validations/auth.ts` define a política de senha em `registerSchema` (mínimo 8 caracteres, 1 maiúscula, 1 minúscula, 1 caractere especial + confirmação igual).
+- `prjmold/utils/supabase/service.ts` instancia o cliente `service_role` no momento do import (não deve ser alterado nem importado em tempo de módulo sem checagem de env vars).
+- `prjmold/proxy.tsx` redireciona qualquer rota fora de `publicroutes`/`notpublicroutes` para `/not-found`.
+- `@supabase/auth-js` instalado suporta `admin.generateLink({ type: "recovery", email })` retornando `properties.email_otp`, além de `verifyOtp({ email, token, type: "recovery" })`, `updateUser({ password })` e `signOut({ scope: "global" | "local" })`. Isso dispensa criação de tabelas, migrations ou alterações de RLS no Supabase.
+- `resend` não está instalado em `package.json`; usar a REST API oficial (`https://api.resend.com/emails`) via `fetch` nativo evita novas dependências e funciona sem `npm install` offline.
+- Atualmente o usuário só recebia um `.agent/REPORT.md` consolidado no final da tarefa, sem visibilidade dos relatórios individuais de cada agente em andamento.
 
 ---
 
 ## 3. Arquivos Previstos
-1. **Remover:** `prjmold/components/CursorLight.tsx`
-2. **Criar:** `prjmold/components/LuminousCursor.tsx`
-3. **Modificar:** `prjmold/app/globals.css` (remover todo CSS antigo de cursor / `.hero::after` e adicionar estilos limpos do novo ponto luminoso e ocultação segura do cursor nativo apenas com `html.luminous-cursor-active` em `@media (hover: hover) and (pointer: fine)`)
-4. **Modificar:** `prjmold/app/layout.tsx` (remover import/uso de `CursorLight`, remover caractere solto `a` em `<body>` e renderizar `<LuminousCursor />`)
+
+### Parte 1 — Recuperação de senha com Resend e OTP
+**Criar:**
+- `prjmold/utils/supabase/admin.ts` — factory lazy `getSupabaseAdminClient()` com validação de `NEXT_PUBLIC_SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` e import dinâmico de `@supabase/supabase-js`.
+- `prjmold/lib/email/resend.ts` — envio server-only via `fetch` para `https://api.resend.com/emails` usando `RESEND_API_KEY` e `RESEND_FROM_EMAIL`, com timeout (`AbortSignal.timeout(10000)`), validação de OTP numérico, template HTML/texto Mol·D e logs sanitizados.
+- `prjmold/actions/password-reset.ts` — Server Actions `"use server"`: `requestPasswordReset` e `confirmPasswordReset`.
+- `prjmold/components/ForgotPasswordForm.tsx` — UI em 2 etapas (1: solicitar código por e-mail; 2: código OTP + nova senha + confirmar senha + reenvio com cooldown de 60s) + estado de sucesso direcionando para `/signin`.
+- `prjmold/app/(public)/forgot-password/page.tsx` — página pública com `robots: { index: false, follow: false }`.
+- `prjmold/.env.example` — apenas nomes canônicos das variáveis de ambiente (sem valores reais).
+
+**Modificar:**
+- `prjmold/utils/validations/auth.ts` — extrair `passwordPolicySchema`, reutilizar em `registerSchema` e adicionar `forgotPasswordSchema`, `resetPasswordSchema` e tipos inferidos.
+- `prjmold/components/LoginForm.tsx` — trocar apenas `<a href="#">Esqueceu a senha?</a>` por `<Link href="/forgot-password">`.
+- `prjmold/proxy.tsx` — adicionar `{ path: "/forgot-password", whenauthenticated: "redirect" }` em `publicroutes`.
+- `prjmold/app/robots.ts` — adicionar `"/forgot-password"` em `disallow`.
+
+**Não modificar (preservação estrita):**
+- `prjmold/actions/auth.ts`, `prjmold/utils/supabase/service.ts`, `prjmold/next.config.ts`, `prjmold/package.json`, `supabase/migrations/*`.
+
+### Parte 2 — Protocolo de Relatórios ao Vivo dos Agentes
+**Criar/Atualizar:**
+- `.agent/STATUS.md` — painel ao vivo da tarefa ativa (status geral, etapa, tabela dos agentes com links para seus relatórios e linha do tempo).
+- `.agent/reports/active/README.md` — guia rápido de leitura para o usuário.
+- `.agent/reports/active/{coordinator,analyst,developer,tester,reviewer}.md` — relatórios individuais atualizados ao longo do ciclo.
+- `.agents/workflows/development-cycle.md` — documentar formalmente a atualização de `.agent/STATUS.md`, dos relatórios em `.agent/reports/active/` e do arquivamento em `.agent/reports/archive/<YYYY-MM-DD>-<slug>/` na Etapa 9.
 
 ---
 
 ## 4. Passos de Execução
-1. Remover `prjmold/components/CursorLight.tsx` e limpar toda a estilização antiga do cursor em `prjmold/app/globals.css` (bloco comentado de `cursor: none`, `.cursor-light`, `.cursor-dot`, `body.cursor-active`, `.hover` e `.hero::after`).
-2. Criar `prjmold/components/LuminousCursor.tsx` com:
-   - Verificação de `window.matchMedia("(hover: hover) and (pointer: fine)")`.
-   - Rastreamento fluido via `pointermove` usando `requestAnimationFrame` e `translate3d(x, y, 0)` em container `fixed` com `pointer-events: none`.
-   - Detecção de hover sem flicker via `(e.target as Element | null)?.closest(...)` para `button`, `a`, `[role="button"]`, `input[type="button"]`, `input[type="submit"]` e `summary` (ignorando elementos desabilitados), alternando atributo `data-hover="true"`.
-   - Desativação automática em eventos `touch`, saída da janela (`mouseleave` no `documentElement`), perda de foco da janela (`blur`) e cleanup completo no unmount.
-3. Adicionar em `prjmold/app/globals.css` a estilização do novo ponto luminoso (`.luminous-cursor`, `.luminous-cursor-dot`) e sua expansão de sombra luminosa no estado `[data-hover="true"]`.
-4. Atualizar `prjmold/app/layout.tsx` para usar `<LuminousCursor />`.
-5. Executar validações (`npm run lint`, `npx tsc --noEmit`, `npm run build` em `prjmold/`), separando eventuais erros pré-existentes em arquivos fora do escopo.
-6. Registrar resultados e evidências em `.agent/REPORT.md`.
+1. Extrair `passwordPolicySchema` e criar `forgotPasswordSchema` + `resetPasswordSchema` em `prjmold/utils/validations/auth.ts`.
+2. Criar `prjmold/utils/supabase/admin.ts` (lazy + import dinâmico).
+3. Criar `prjmold/lib/email/resend.ts` (REST API oficial da Resend via `fetch`).
+4. Criar `prjmold/actions/password-reset.ts` (`requestPasswordReset` e `confirmPasswordReset`):
+   - Normalizar e-mail (`.trim().toLowerCase()`).
+   - Validar via Zod `safeParse` **antes** de qualquer chamada Supabase.
+   - `requestPasswordReset`: checar env vars (`RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`), aplicar cooldown best-effort em memória (60s/e-mail), chamar `generateLink({ type: "recovery", email })`, enviar `properties.email_otp` via Resend, e retornar sempre mensagem genérica anti-enumeração.
+   - `confirmPasswordReset`: validar `resetPasswordSchema` antes de `verifyOtp` (para não queimar código com senha fraca), chamar `verifyOtp({ email, token: code, type: "recovery" })`, chamar `updateUser({ password })`, em erro chamar `signOut({ scope: "local" })`, e em sucesso chamar `signOut({ scope: "global" })`.
+5. Criar `prjmold/components/ForgotPasswordForm.tsx` e `prjmold/app/(public)/forgot-password/page.tsx` seguindo o padrão visual de `RegisterForm.tsx`/`LoginForm.tsx` e estados de loading, erro e sucesso.
+6. Atualizar link em `prjmold/components/LoginForm.tsx`, rota em `prjmold/proxy.tsx` e `disallow` em `prjmold/app/robots.ts`.
+7. Criar `prjmold/.env.example` documentando apenas os nomes reais das variáveis usadas no repositório + as 2 variáveis Resend.
+8. Atualizar `.agents/workflows/development-cycle.md` e criar `.agent/reports/active/README.md` documentando o protocolo de relatórios ao vivo.
+9. Executar validações (`tester`), revisar diff e segurança (`reviewer`), consolidar `.agent/REPORT.md`, arquivar relatórios e atualizar `.agent/STATUS.md` (`coordinator`).
 
 ---
 
 ## 5. Riscos e Mitigações
-- **Risco:** Ocultar o cursor nativo em dispositivos sem mouse ou quando o cursor customizado não está visível.
-  - *Mitigação:* Classe `html.luminous-cursor-active` aplicada exclusivamente em JS após `pointermove` não-touch dentro de `@media (hover: hover) and (pointer: fine)`, e removida ao sair da janela ou em unmount.
-- **Risco:** Interferência em cliques, selects ou elementos de terceiros (hCaptcha).
-  - *Mitigação:* `pointer-events: none` em todo o overlay do cursor e ocultação automática ao sair do documento/entrar em iframes.
-- **Risco:** Erros pré-existentes no repositório impedirem build global.
-  - *Mitigação:* Verificar que os arquivos tocados não introduzam nenhum erro de lint/TS e documentar separadamente eventuais falhas pré-existentes em outros arquivos.
+- **Enumeração de e-mails:** sempre retornar mensagem genérica em `requestPasswordReset` independente de a conta existir ou não.
+- **Spam de envio:** cooldown de 60s no cliente + throttle em memória best-effort no servidor. Em produção serverless, recomendar rate limit distribuído/WAF e validação hCaptcha server-side.
+- **Vazamento de segredos ou OTP:** nunca expor chaves em `NEXT_PUBLIC_*` nem logar `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `email_otp`, `hashed_token`, `action_link` ou senhas.
+- **Build sem env vars:** import dinâmico em `utils/supabase/admin.ts` impede falha no carregamento de módulo.
+- **Sessão residual pós-`verifyOtp`:** `signOut({ scope: "local" })` em falha de `updateUser` e `signOut({ scope: "global" })` em sucesso.
+- **Inconsistência pré-existente `loginSchema` (`max(32)`) vs `registerSchema` (sem `max`):** documentada para revisão humana futura; não alterar `loginSchema` agora.
+- **Erros pré-existentes no repositório:** `LoginForm.tsx:120` (`react-hooks/refs`), outros 3 erros de ESLint (`AdminOrdersClient.tsx`, `HeaderContent.tsx`, `CartContext.tsx`), 6 erros `tsc` em `ProductConfigurator.tsx` e falha offline de `next/font/google` (`Poppins`) no build.
 
 ---
 
 ## 6. Critérios de Aceite
-- [x] Nenhum resquício de `CursorLight`, `.cursor-light`, `.cursor-dot`, `body.cursor-active`, `--mouse-x`/`--mouse-y` ou `.hero::after` permanece no projeto.
-- [ ] O cursor aparece como um ponto luminoso nítido seguindo o ponteiro em tempo real (pendente confirmação visual no navegador).
-- [ ] Ao passar o mouse sobre botões (e links/elementos interativos), a sombra de luminosidade se expande suavemente sem perder o alinhamento (pendente confirmação visual no navegador).
-- [ ] O cursor nativo não some indevidamente em touch ou antes de o cursor personalizado estar ativo (pendente confirmação em dispositivo touch/navegador).
-- [x] Zero erros/avisos de ESLint e TypeScript nos arquivos alterados/criados.
+- Link `"Esqueceu a senha?"` em `/signin` leva para `/forgot-password`.
+- `/forgot-password` liberada em `proxy.tsx` e desindexada em `robots.ts` e `metadata.robots`.
+- `passwordPolicySchema` único compartilhado por `registerSchema` e `resetPasswordSchema` (8+ chars, maiúscula, minúscula, especial + confirmação igual).
+- `ForgotPasswordForm.tsx` cobre etapa 1 (e-mail), etapa 2 (OTP 6–8 dígitos + senha + confirmar senha + reenvio com cooldown), loading, erro e sucesso com link para `/signin`.
+- `requestPasswordReset` e `confirmPasswordReset` validam no servidor, previnem enumeração, não queimam OTP em senha inválida e encerram sessões corretamente.
+- `prjmold/.env.example` criado somente com nomes de variáveis.
+- Zero alterações em `actions/auth.ts`, `utils/supabase/service.ts`, `next.config.ts`, `package.json` e `supabase/migrations/*`.
+- Zero novos erros/avisos de ESLint e zero erros TypeScript nos arquivos criados/editados.
+- `.agent/STATUS.md`, `.agent/reports/active/*` e `.agents/workflows/development-cycle.md` documentam e operam o protocolo de relatórios ao vivo.
 
 ---
 
 ## 7. Testes Previstos
-- `cd prjmold && npm run lint`
-- `cd prjmold && npx tsc --noEmit`
-- `cd prjmold && npm run build`
+1. `cd prjmold && npx eslint utils/validations/auth.ts utils/supabase/admin.ts lib/email/resend.ts actions/password-reset.ts components/ForgotPasswordForm.tsx components/LoginForm.tsx "app/(public)/forgot-password/page.tsx" proxy.tsx app/robots.ts`
+2. `cd prjmold && npm run lint` (comparar com baseline pré-existente de 4 erros e 4 avisos)
+3. `cd prjmold && npx tsc --noEmit` (confirmar 0 erros nos arquivos do escopo)
+4. `cd prjmold && npm run build` (confirmar ausência de falha nos novos módulos; registrar separadamente eventual erro offline de Google Fonts `Poppins`)
+5. Auditoria de segurança do `git diff` pelo `reviewer` (sem `any`, sem segredos, sem logs sensíveis, escopo exato).

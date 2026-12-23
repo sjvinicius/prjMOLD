@@ -147,3 +147,18 @@ flowchart TD
   - Arquiva cópia versionada em `.agent/reports/`.
   - Atualiza o item de tarefa em `.agent/TASK.md` (marcando como concluído somente se testes e revisão passarem com sucesso).
 * **Artefato de Saída:** `.agent/REPORT.md` e atualização em `.agent/TASK.md`.
+
+---
+
+## Relatórios ao Vivo Durante o Ciclo
+
+Para que o usuário possa acompanhar o trabalho e ler o relatório de **cada agente em andamento** sem aguardar o encerramento da tarefa:
+
+1. **Painel ao vivo (`.agent/STATUS.md`):**
+   - Mantido pelo Coordenador e atualizado em **cada transição** entre as etapas 1–9.
+   - Exibe: tarefa ativa, status geral, etapa atual, tabela com status/horário/resumo de cada agente e links diretos para os relatórios individuais, além de uma linha do tempo resumida.
+2. **Relatórios individuais ativos (`.agent/reports/active/<agente>.md`):**
+   - Arquivos: `coordinator.md`, `analyst.md`, `developer.md`, `tester.md` e `reviewer.md` (além do guia `README.md`).
+   - Assim que um agente inicia ou conclui sua etapa, seu relatório é gravado/atualizado contendo: status, o que foi feito/analisado, arquivos lidos/alterados, evidências/comandos, riscos/bloqueios e próximo passo.
+3. **Arquivamento ao final (Etapa 9):**
+   - Ao concluir o ciclo, o Coordenador arquiva uma cópia dos relatórios ativos em `.agent/reports/archive/<YYYY-MM-DD>-<slug>/` junto com a versão final em `.agent/REPORT.md` e atualiza `.agent/STATUS.md` para `CONCLUÍDO` (ou `BLOQUEADO` / `PARCIAL`).

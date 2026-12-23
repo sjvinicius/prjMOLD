@@ -169,8 +169,8 @@ export default function LoginForm() {
                                 text-xs
                             "
                     >
-                        <a
-                            href="#"
+                        <Link
+                            href="/forgot-password"
                             className="
                                     text-[#FFCD92]/80
                                     no-underline
@@ -180,7 +180,7 @@ export default function LoginForm() {
                                 "
                         >
                             Esqueceu a senha?
-                        </a>
+                        </Link>
 
                         <span className="text-white/60">
                             Não tem conta?{" "}
